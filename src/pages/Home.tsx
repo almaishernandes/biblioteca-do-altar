@@ -1,8 +1,16 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { livros } from '../data/livros'
+import type { Livro } from '../data/livros'
+import { getLivros } from '../lib/livrosStore'
 import { LivroCard } from '../components/LivroCard'
 
 export function Home() {
+  const [livros, setLivros] = useState<Livro[]>([])
+
+  useEffect(() => {
+    setLivros(getLivros())
+  }, [])
+
   return (
     <div>
       <section className="bg-[#5c1220] text-white text-center px-4 sm:px-6 py-14 sm:py-20">

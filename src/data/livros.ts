@@ -9,7 +9,7 @@ export interface Livro {
   externalUrl?: string
 }
 
-export const livros: Livro[] = [
+export const livrosPadrao: Livro[] = [
   {
     slug: 'guia-zelusdomus',
     titulo: 'Guia de Uso do ZelusDomus',
@@ -28,8 +28,7 @@ export const livros: Livro[] = [
     descricaoCurta:
       'A Bíblia Sagrada na íntegra, em português, publicada oficialmente pelo site do Vaticano.',
     icone: '📕',
-    disponivel: true,
-    externalUrl: 'https://www.vatican.va/archive/bible/index_po.htm',
+    disponivel: false,
   },
   {
     slug: 'catecismo-igreja-catolica',
@@ -39,8 +38,7 @@ export const livros: Livro[] = [
     descricaoCurta:
       'O Catecismo da Igreja Católica na íntegra, publicado oficialmente pelo site do Vaticano — doutrina, moral e oração.',
     icone: '📘',
-    disponivel: true,
-    externalUrl: 'https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html',
+    disponivel: false,
   },
   {
     slug: 'mes-de-maria',
@@ -50,7 +48,17 @@ export const livros: Livro[] = [
     descricaoCurta:
       'Devocionário mariano de domínio público, disponível gratuitamente para download no Internet Archive.',
     icone: '🌹',
+    disponivel: false,
+  },
+  {
+    slug: 'servir-no-altar',
+    titulo: 'Servir no Altar',
+    subtitulo: 'E-book para Acólitos e Coroinhas',
+    categoria: 'Formação e Gestão',
+    descricaoCurta:
+      'E-book com tudo o que Acólitos e Coroinhas precisam saber para servir bem no altar.',
+    icone: '📗',
     disponivel: true,
-    externalUrl: 'https://archive.org/details/mes-de-maria-ftd',
+    externalUrl: '/livros/servir-no-altar.pdf',
   },
 ]

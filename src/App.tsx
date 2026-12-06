@@ -4,6 +4,7 @@ import { Footer } from './components/Footer'
 import { Home } from './pages/Home'
 import { GuiaZelusDomus } from './pages/GuiaZelusDomus'
 import { EventosIgrejaCatolica } from './pages/EventosIgrejaCatolica'
+import { Admin } from './pages/Admin'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/livros/guia-zelusdomus" element={<GuiaZelusDomus />} />
             <Route path="/igreja-catolica" element={<EventosIgrejaCatolica />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
         </main>
         <Footer />
