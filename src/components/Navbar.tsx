@@ -9,7 +9,7 @@ export function Navbar() {
           <span>Biblioteca — Servidores do Altar</span>
         </Link>
         <a
-          href="https://servidoresdoaltar.site"
+          href="https://biblioteca.servidoresnoaltar.com.br/"
           className="text-sm text-amber-100 hover:text-white transition-colors"
         >
           ← Voltar ao site
