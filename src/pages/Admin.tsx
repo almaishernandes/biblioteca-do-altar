@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import type { Livro } from '../data/livros'
 import {
   enviarArquivo,
+  enviarCapa,
   getLivros,
   removerLivro,
   salvarLivro,
   salvarOrdem,
 } from '../lib/livrosStore'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { gerarCapaDoPdf } from '../lib/capaDoPdf'
 
 const LIVRO_VAZIO: Livro = {
   slug: '',
@@ -18,6 +20,7 @@ const LIVRO_VAZIO: Livro = {
   icone: '📖',
   disponivel: true,
   externalUrl: '',
+  capaUrl: '',
 }
 
 function slugify(texto: string): string {
@@ -171,7 +174,15 @@ export function Admin() {
             key={livro.slug}
             className="flex items-center gap-3 rounded-xl border border-[#e6d9c3] bg-white p-3"
           >
-            <span className="text-2xl">{livro.icone}</span>
+            {livro.capaUrl ? (
+              <img
+                src={livro.capaUrl}
+                alt=""
+                className="w-9 h-12 object-cover rounded shrink-0"
+              />
+            ) : (
+              <span className="text-2xl shrink-0">{livro.icone}</span>
+            )}
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-[#5c1220] truncate">{livro.titulo}</p>
               <p className="text-xs text-gray-500 truncate">
@@ -235,6 +246,9 @@ function FormularioLivro({
   const [enviando, setEnviando] = useState(false)
   const [erroUpload, setErroUpload] = useState('')
   const [arquivoNome, setArquivoNome] = useState('')
+  const [enviandoCapa, setEnviandoCapa] = useState(false)
+  const [erroCapa, setErroCapa] = useState('')
+  const [usarPrimeiraPagina, setUsarPrimeiraPagina] = useState(true)
   const [salvando, setSalvando] = useState(false)
 
   function atualizar<K extends keyof Livro>(campo: K, valor: Livro[K]) {
@@ -259,10 +273,41 @@ function FormularioLivro({
         slug,
         externalUrl: url,
       }))
+
+      if (usarPrimeiraPagina) {
+        setEnviandoCapa(true)
+        try {
+          const imagemCapa = await gerarCapaDoPdf(file)
+          const urlCapa = await enviarCapa(imagemCapa, slug)
+          setForm((f) => ({ ...f, capaUrl: urlCapa }))
+        } catch {
+          setErroCapa('Não foi possível gerar a capa a partir do PDF.')
+        } finally {
+          setEnviandoCapa(false)
+        }
+      }
     } catch {
       setErroUpload('Falha ao enviar o arquivo. Verifique sua conexão e tente novamente.')
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function selecionarCapa(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setErroCapa('')
+    setEnviandoCapa(true)
+
+    const slug = form.slug.trim() || slugify(form.titulo) || `livro-${Date.now()}`
+
+    try {
+      const url = await enviarCapa(file, slug)
+      setForm((f) => ({ ...f, capaUrl: url }))
+    } catch {
+      setErroCapa('Falha ao enviar a imagem. Verifique sua conexão e tente novamente.')
+    } finally {
+      setEnviandoCapa(false)
     }
   }
 
@@ -275,6 +320,7 @@ function FormularioLivro({
         ...form,
         slug,
         externalUrl: form.externalUrl?.trim() || undefined,
+        capaUrl: form.capaUrl?.trim() || undefined,
       })
     } finally {
       setSalvando(false)
@@ -348,6 +394,35 @@ function FormularioLivro({
             />
           </label>
         </div>
+
+        <label className="block text-sm">
+          Capa do livro (imagem, opcional se usar a 1ª página do PDF)
+          <input
+            type="file"
+            accept="image/*"
+            onChange={selecionarCapa}
+            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#5c1220] file:text-white file:px-3 file:py-1.5 file:text-sm"
+          />
+        </label>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={usarPrimeiraPagina}
+            onChange={(e) => setUsarPrimeiraPagina(e.target.checked)}
+          />
+          Usar a 1ª página do PDF como capa (ao enviar o PDF abaixo)
+        </label>
+
+        {enviandoCapa && <p className="text-xs text-amber-700">Gerando/enviando capa…</p>}
+        {erroCapa && <p className="text-xs text-red-600">{erroCapa}</p>}
+        {form.capaUrl && (
+          <img
+            src={form.capaUrl}
+            alt="Pré-visualização da capa"
+            className="w-24 h-32 object-cover rounded-lg border border-[#e6d9c3]"
+          />
+        )}
 
         <label className="block text-sm">
           Selecionar PDF do computador (Explorer)

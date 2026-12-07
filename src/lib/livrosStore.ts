@@ -11,6 +11,7 @@ interface LivroRow {
   icone: string
   disponivel: boolean
   external_url: string | null
+  capa_url: string | null
   ordem: number
 }
 
@@ -24,6 +25,7 @@ function paraLivro(row: LivroRow): Livro {
     icone: row.icone,
     disponivel: row.disponivel,
     externalUrl: row.external_url ?? undefined,
+    capaUrl: row.capa_url ?? undefined,
   }
 }
 
@@ -37,6 +39,7 @@ function paraRow(livro: Livro, ordem: number): Omit<LivroRow, 'ordem'> & { ordem
     icone: livro.icone,
     disponivel: livro.disponivel,
     external_url: livro.externalUrl ?? null,
+    capa_url: livro.capaUrl ?? null,
     ordem,
   }
 }
@@ -82,6 +85,19 @@ export async function enviarArquivo(file: File, slug: string): Promise<string> {
   const { error } = await supabase.storage
     .from('biblioteca-arquivos')
     .upload(caminho, file, { contentType: 'application/pdf', upsert: true })
+  if (error) throw error
+
+  const { data } = supabase.storage.from('biblioteca-arquivos').getPublicUrl(caminho)
+  return data.publicUrl
+}
+
+export async function enviarCapa(file: File, slug: string): Promise<string> {
+  if (!supabase) throw new Error('Supabase não configurado')
+  const extensao = file.name.split('.').pop() || 'jpg'
+  const caminho = `capas/${slug}-${Date.now()}.${extensao}`
+  const { error } = await supabase.storage
+    .from('biblioteca-arquivos')
+    .upload(caminho, file, { contentType: file.type, upsert: true })
   if (error) throw error
 
   const { data } = supabase.storage.from('biblioteca-arquivos').getPublicUrl(caminho)

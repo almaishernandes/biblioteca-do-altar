@@ -7,6 +7,7 @@ export interface Livro {
   icone: string
   disponivel: boolean
   externalUrl?: string
+  capaUrl?: string
 }
 
 export const livrosPadrao: Livro[] = [
