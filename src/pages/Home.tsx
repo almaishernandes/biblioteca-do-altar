@@ -8,7 +8,7 @@ export function Home() {
   const [livros, setLivros] = useState<Livro[]>([])
 
   useEffect(() => {
-    setLivros(getLivros())
+    getLivros().then(setLivros)
   }, [])
 
   return (

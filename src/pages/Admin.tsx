@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { Livro } from '../data/livros'
-import { gerarCodigoFonte, getLivros, hasOverrides, resetLivros, saveLivros } from '../lib/livrosStore'
-
-const SENHA_ADMIN = 'altar2024'
-const SESSION_KEY = 'biblioteca-altar:admin-logado'
+import {
+  enviarArquivo,
+  getLivros,
+  removerLivro,
+  salvarLivro,
+  salvarOrdem,
+} from '../lib/livrosStore'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const LIVRO_VAZIO: Livro = {
   slug: '',
@@ -26,70 +30,83 @@ function slugify(texto: string): string {
 }
 
 export function Admin() {
-  const [logado, setLogado] = useState(() => sessionStorage.getItem(SESSION_KEY) === '1')
+  const [sessaoCarregada, setSessaoCarregada] = useState(false)
+  const [logado, setLogado] = useState(false)
+  const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
+  const [entrando, setEntrando] = useState(false)
   const [livros, setLivros] = useState<Livro[]>([])
   const [editando, setEditando] = useState<Livro | null>(null)
-  const [codigoExportado, setCodigoExportado] = useState('')
 
   useEffect(() => {
-    if (logado) setLivros(getLivros())
+    if (!supabase) {
+      setSessaoCarregada(true)
+      return
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setLogado(!!data.session)
+      setSessaoCarregada(true)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setLogado(!!session)
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (logado) carregarLivros()
   }, [logado])
 
-  function entrar(e: React.FormEvent) {
+  async function carregarLivros() {
+    setLivros(await getLivros())
+  }
+
+  async function entrar(e: React.FormEvent) {
     e.preventDefault()
-    if (senha === SENHA_ADMIN) {
-      sessionStorage.setItem(SESSION_KEY, '1')
-      setLogado(true)
-      setErro('')
-    } else {
-      setErro('Senha incorreta.')
-    }
+    if (!supabase) return
+    setErro('')
+    setEntrando(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
+    setEntrando(false)
+    if (error) setErro('E-mail ou senha incorretos.')
   }
 
-  function sair() {
-    sessionStorage.removeItem(SESSION_KEY)
-    setLogado(false)
+  async function sair() {
+    await supabase?.auth.signOut()
   }
 
-  function persistir(novaLista: Livro[]) {
-    setLivros(novaLista)
-    saveLivros(novaLista)
-  }
-
-  function salvarEdicao(livro: Livro) {
-    const existe = livros.some((l) => l.slug === livro.slug)
-    const novaLista = existe
-      ? livros.map((l) => (l.slug === livro.slug ? livro : l))
-      : [...livros, livro]
-    persistir(novaLista)
+  async function salvarEdicao(livro: Livro) {
+    const ordem = livros.findIndex((l) => l.slug === livro.slug)
+    await salvarLivro(livro, ordem === -1 ? livros.length : ordem)
     setEditando(null)
+    await carregarLivros()
   }
 
-  function remover(slug: string) {
+  async function remover(slug: string) {
     if (!confirm('Remover este livro da lista?')) return
-    persistir(livros.filter((l) => l.slug !== slug))
+    await removerLivro(slug)
+    await carregarLivros()
   }
 
-  function moverOrdem(index: number, direcao: -1 | 1) {
+  async function moverOrdem(index: number, direcao: -1 | 1) {
     const novoIndex = index + direcao
     if (novoIndex < 0 || novoIndex >= livros.length) return
     const nova = [...livros]
     ;[nova[index], nova[novoIndex]] = [nova[novoIndex], nova[index]]
-    persistir(nova)
+    setLivros(nova)
+    await salvarOrdem(nova)
   }
 
-  function exportar() {
-    setCodigoExportado(gerarCodigoFonte(livros))
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20 text-sm text-gray-600">
+        Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.
+      </div>
+    )
   }
 
-  function restaurarPadrao() {
-    if (!confirm('Isso descarta suas alterações locais e volta para a lista publicada. Continuar?')) return
-    resetLivros()
-    setLivros(getLivros())
-    setCodigoExportado('')
-  }
+  if (!sessaoCarregada) return null
 
   if (!logado) {
     return (
@@ -97,19 +114,27 @@ export function Admin() {
         <h1 className="text-xl font-bold text-[#5c1220] mb-4">Admin da Biblioteca</h1>
         <form onSubmit={entrar} className="space-y-3">
           <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="E-mail"
+            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2"
+            autoFocus
+          />
+          <input
             type="password"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             placeholder="Senha"
             className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2"
-            autoFocus
           />
           {erro && <p className="text-sm text-red-600">{erro}</p>}
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90"
+            disabled={entrando}
+            className="w-full rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90 disabled:opacity-60"
           >
-            Entrar
+            {entrando ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
       </div>
@@ -125,35 +150,19 @@ export function Admin() {
         </button>
       </div>
 
-      <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        O site é estático: o que você edita aqui fica salvo só neste navegador. Para que a
-        mudança apareça para todos os visitantes, clique em <strong>Exportar código</strong> e
-        cole o resultado em <code>src/data/livros.ts</code>, depois publique o site.
-        {hasOverrides() && (
-          <button onClick={restaurarPadrao} className="ml-2 underline">
-            Restaurar lista publicada
-          </button>
-        )}
+      <div className="mb-6 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900">
+        Publicação ao vivo: o que você salvar aqui já aparece no site na hora, sem precisar
+        exportar código nem publicar nada.
       </div>
 
       <div className="flex justify-between items-center mb-3">
         <h2 className="font-semibold text-[#5c1220]">Livros ({livros.length})</h2>
-        <div className="flex gap-2">
-          <button
-            onClick={() =>
-              setEditando({ ...LIVRO_VAZIO })
-            }
-            className="text-sm rounded-lg bg-[#5c1220] text-white px-3 py-1.5 font-semibold hover:opacity-90"
-          >
-            + Novo livro
-          </button>
-          <button
-            onClick={exportar}
-            className="text-sm rounded-lg border border-[#5c1220] text-[#5c1220] px-3 py-1.5 font-semibold hover:bg-[#5c1220]/5"
-          >
-            Exportar código
-          </button>
-        </div>
+        <button
+          onClick={() => setEditando({ ...LIVRO_VAZIO })}
+          className="text-sm rounded-lg bg-[#5c1220] text-white px-3 py-1.5 font-semibold hover:opacity-90"
+        >
+          + Novo livro
+        </button>
       </div>
 
       <div className="space-y-2">
@@ -202,27 +211,6 @@ export function Admin() {
         ))}
       </div>
 
-      {codigoExportado && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-semibold text-[#5c1220]">
-              Código para src/data/livros.ts
-            </h2>
-            <button
-              onClick={() => navigator.clipboard.writeText(codigoExportado)}
-              className="text-sm rounded-lg border border-[#5c1220] text-[#5c1220] px-3 py-1 hover:bg-[#5c1220]/5"
-            >
-              Copiar
-            </button>
-          </div>
-          <textarea
-            readOnly
-            value={codigoExportado}
-            className="w-full h-72 font-mono text-xs rounded-lg border border-[#e6d9c3] p-3"
-          />
-        </div>
-      )}
-
       {editando && (
         <FormularioLivro
           livro={editando}
@@ -244,39 +232,53 @@ function FormularioLivro({
   onCancelar: () => void
 }) {
   const [form, setForm] = useState(livro)
-  const [arquivo, setArquivo] = useState<{ nome: string; previewUrl: string; caminhoSugerido: string } | null>(
-    null
-  )
+  const [enviando, setEnviando] = useState(false)
+  const [erroUpload, setErroUpload] = useState('')
+  const [arquivoNome, setArquivoNome] = useState('')
+  const [salvando, setSalvando] = useState(false)
 
   function atualizar<K extends keyof Livro>(campo: K, valor: Livro[K]) {
     setForm((f) => ({ ...f, [campo]: valor }))
   }
 
-  function selecionarArquivo(e: React.ChangeEvent<HTMLInputElement>) {
+  async function selecionarArquivo(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    const nomeSemExtensao = file.name.replace(/\.pdf$/i, '')
-    const slugArquivo = slugify(nomeSemExtensao)
-    const caminhoSugerido = `/livros/${slugArquivo}.pdf`
-    const previewUrl = URL.createObjectURL(file)
+    setErroUpload('')
+    setEnviando(true)
+    setArquivoNome(file.name)
 
-    setArquivo({ nome: file.name, previewUrl, caminhoSugerido })
-    setForm((f) => ({
-      ...f,
-      titulo: f.titulo || nomeSemExtensao,
-      slug: f.slug || slugArquivo,
-      externalUrl: caminhoSugerido,
-    }))
+    const nomeSemExtensao = file.name.replace(/\.pdf$/i, '')
+    const slug = form.slug.trim() || slugify(nomeSemExtensao)
+
+    try {
+      const url = await enviarArquivo(file, slug)
+      setForm((f) => ({
+        ...f,
+        titulo: f.titulo || nomeSemExtensao,
+        slug,
+        externalUrl: url,
+      }))
+    } catch {
+      setErroUpload('Falha ao enviar o arquivo. Verifique sua conexão e tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
   }
 
-  function submeter(e: React.FormEvent) {
+  async function submeter(e: React.FormEvent) {
     e.preventDefault()
+    setSalvando(true)
     const slug = form.slug.trim() || slugify(form.titulo)
-    onSalvar({
-      ...form,
-      slug,
-      externalUrl: form.externalUrl?.trim() || undefined,
-    })
+    try {
+      await onSalvar({
+        ...form,
+        slug,
+        externalUrl: form.externalUrl?.trim() || undefined,
+      })
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return (
@@ -357,31 +359,20 @@ function FormularioLivro({
           />
         </label>
 
-        {arquivo && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
-            <p>
-              Arquivo escolhido: <strong>{arquivo.nome}</strong>
-            </p>
-            <p>
-              <a href={arquivo.previewUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                Pré-visualizar PDF selecionado
-              </a>{' '}
-              (abre só neste navegador, para conferir se é o arquivo certo)
-            </p>
-            <p>
-              Para publicar de verdade, copie este arquivo para{' '}
-              <code>public{arquivo.caminhoSugerido}</code> no projeto — ou diga o caminho do
-              arquivo no chat que eu copio para você.
-            </p>
-          </div>
+        {enviando && <p className="text-xs text-amber-700">Enviando {arquivoNome}…</p>}
+        {erroUpload && <p className="text-xs text-red-600">{erroUpload}</p>}
+        {!enviando && form.externalUrl && (
+          <p className="text-xs text-green-700 break-all">
+            Arquivo publicado: <a href={form.externalUrl} target="_blank" rel="noopener noreferrer" className="underline">{form.externalUrl}</a>
+          </p>
         )}
 
         <label className="block text-sm">
-          Link externo (opcional — deixe vazio se não tiver link)
+          Link externo (opcional — preenchido automaticamente ao enviar um PDF)
           <input
             value={form.externalUrl ?? ''}
             onChange={(e) => atualizar('externalUrl', e.target.value)}
-            placeholder="https://... ou /livros/arquivo.pdf"
+            placeholder="https://..."
             className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
           />
         </label>
@@ -398,9 +389,10 @@ function FormularioLivro({
         <div className="flex gap-2 pt-2">
           <button
             type="submit"
-            className="flex-1 rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90"
+            disabled={salvando || enviando}
+            className="flex-1 rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90 disabled:opacity-60"
           >
-            Salvar
+            {salvando ? 'Salvando…' : 'Salvar'}
           </button>
           <button
             type="button"
