@@ -4,7 +4,7 @@ import type { Livro } from '../data/livros'
 export function LivroCard({ livro }: { livro: Livro }) {
   const content = (
     <div className="group h-full rounded-2xl border border-[#e6d9c3] bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-      <div className="relative aspect-[3/4] w-full bg-[#f3e9db] shrink-0">
+      <div className="relative aspect-video w-full bg-[#f3e9db] shrink-0">
         {livro.capaUrl ? (
           <img
             src={livro.capaUrl}
@@ -13,7 +13,7 @@ export function LivroCard({ livro }: { livro: Livro }) {
             loading="lazy"
           />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl">
+          <span className="absolute inset-0 flex items-center justify-center text-4xl">
             {livro.icone}
           </span>
         )}
@@ -23,15 +23,17 @@ export function LivroCard({ livro }: { livro: Livro }) {
           </span>
         )}
       </div>
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#b8860b] mb-1">
             {livro.categoria}
           </p>
-          <h3 className="text-base sm:text-lg font-bold text-[#5c1220] mb-2 leading-snug">
+          <h3 className="text-sm sm:text-base font-bold text-[#5c1220] mb-1 leading-snug">
             {livro.titulo}
           </h3>
-          <p className="text-sm text-gray-600 mb-4">{livro.descricaoCurta}</p>
+          <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2">
+            {livro.descricaoCurta}
+          </p>
         </div>
         <span className="text-sm font-semibold text-[#5c1220] group-hover:underline">
           {livro.disponivel ? 'Ler →' : 'Em preparação'}
