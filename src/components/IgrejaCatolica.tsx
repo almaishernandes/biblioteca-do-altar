@@ -2,7 +2,6 @@ import { NewsSection } from './NewsSection'
 import { LinkListSection } from './LinkListSection'
 import { DestaquesIA } from './DestaquesIA'
 import { LeituraDoDia } from './LeituraDoDia'
-import { fontesOficiais } from '../data/fontesOficiais'
 import { radiosTv } from '../data/radiosTv'
 import { cursosFormacao } from '../data/cursosFormacao'
 import { diocesesProximas } from '../data/diocesesProximas'
@@ -49,28 +48,6 @@ export function IgrejaCatolica() {
       <LinkListSection titulo="Cursos e formação de leigos" links={cursosFormacao} />
 
       <LinkListSection titulo="Diocese de Marília e dioceses próximas" links={diocesesProximas} />
-
-      <div className="mt-10 pt-6 border-t border-altar-border">
-        <p className="text-xs text-altar-muted mb-3">
-          Não existe uma fonte nacional que agregue notícias específicas de coroinhas e
-          acólitos de cada paróquia — esse conteúdo costuma ficar só nas redes sociais de
-          cada grupo. Se você tiver contas, grupos ou paróquias específicas que queira que a
-          gente acompanhe aqui, é só pedir para adicionar.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {fontesOficiais.map((fonte) => (
-            <a
-              key={fonte.nome}
-              href={fonte.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-altar-gold-light hover:underline"
-            >
-              {fonte.icone} {fonte.nome}
-            </a>
-          ))}
-        </div>
-      </div>
     </section>
   )
 }
