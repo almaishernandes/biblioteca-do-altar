@@ -11,7 +11,7 @@ export function Navbar() {
         <span className="truncate">Biblioteca — Servidores do Altar</span>
       </Link>
       <a
-        href="https://biblioteca.servidoresnoaltar.com.br/"
+        href="https://servidoresnoaltar.com.br"
         className="shrink-0 rounded-full bg-altar-surface px-3 py-1.5 text-xs sm:text-sm text-altar-text hover:bg-altar-border transition-colors"
       >
         ← Voltar ao site

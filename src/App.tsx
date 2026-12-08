@@ -1,10 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
-import { MobileNav } from './components/MobileNav'
 import { Home } from './pages/Home'
 import { GuiaZelusDomus } from './pages/GuiaZelusDomus'
-import { EventosIgrejaCatolica } from './pages/EventosIgrejaCatolica'
 
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 
@@ -18,7 +16,6 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/livros/guia-zelusdomus" element={<GuiaZelusDomus />} />
-              <Route path="/igreja-catolica" element={<EventosIgrejaCatolica />} />
               <Route
                 path="/admin"
                 element={
@@ -29,7 +26,6 @@ function App() {
               />
             </Routes>
           </main>
-          <MobileNav />
         </div>
       </div>
     </BrowserRouter>

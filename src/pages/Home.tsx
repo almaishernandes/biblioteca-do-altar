@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Globe } from 'lucide-react'
 import type { Livro } from '../data/livros'
 import { getLivros } from '../lib/livrosStore'
 import { LivroCard } from '../components/LivroCard'
+import { IgrejaCatolica } from '../components/IgrejaCatolica'
+import { AppsFooter } from '../components/AppsFooter'
 
 export function Home() {
   const [livros, setLivros] = useState<Livro[]>([])
@@ -24,26 +24,17 @@ export function Home() {
         </p>
       </section>
 
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <section className="px-4 sm:px-6 py-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {livros.map((livro) => (
             <LivroCard key={livro.slug} livro={livro} />
           ))}
         </div>
-
-        <Link
-          to="/igreja-catolica"
-          className="mt-6 flex items-center gap-3 rounded-xl border border-altar-border bg-altar-surface p-4 hover:bg-altar-bg-soft transition-colors"
-        >
-          <Globe className="h-6 w-6 shrink-0 text-altar-gold-light" strokeWidth={1.5} />
-          <div>
-            <h3 className="text-sm font-semibold text-altar-text">A Igreja Católica</h3>
-            <p className="text-xs text-altar-muted">
-              Notícias, liturgia diária, rádios, TVs e cursos de formação católica.
-            </p>
-          </div>
-        </Link>
       </section>
+
+      <IgrejaCatolica />
+
+      <AppsFooter />
     </div>
   )
 }
