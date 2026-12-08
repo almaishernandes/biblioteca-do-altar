@@ -19,11 +19,12 @@ function TierBadge({ children }: { children: React.ReactNode }) {
 export function GuiaZelusDomus() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-      <Link to="/" className="text-sm text-gray-500 hover:text-[#5c1220]">
+      <Link to="/" className="text-sm text-altar-muted hover:text-altar-gold-light">
         ← Todos os livros
       </Link>
 
-      <header className="mt-6 mb-8">
+      <div className="mt-6 rounded-2xl bg-[#faf7f2] px-4 sm:px-8 py-6 sm:py-10">
+      <header className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#b8860b] mb-2">
           Guia de uso
         </p>
@@ -253,6 +254,7 @@ export function GuiaZelusDomus() {
         >
           Acessar o ZelusDomus →
         </a>
+      </div>
       </div>
     </div>
   )

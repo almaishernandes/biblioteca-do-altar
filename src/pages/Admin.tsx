@@ -103,7 +103,7 @@ export function Admin() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20 text-sm text-gray-600">
+      <div className="max-w-md mx-auto px-4 py-20 text-sm text-altar-muted">
         Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.
       </div>
     )
@@ -114,14 +114,14 @@ export function Admin() {
   if (!logado) {
     return (
       <div className="max-w-sm mx-auto px-4 py-20">
-        <h1 className="text-xl font-bold text-[#5c1220] mb-4">Admin da Biblioteca</h1>
+        <h1 className="text-xl font-bold text-altar-gold-light mb-4">Admin da Biblioteca</h1>
         <form onSubmit={entrar} className="space-y-3">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="E-mail"
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2"
             autoFocus
           />
           <input
@@ -129,13 +129,13 @@ export function Admin() {
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             placeholder="Senha"
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2"
           />
           {erro && <p className="text-sm text-red-600">{erro}</p>}
           <button
             type="submit"
             disabled={entrando}
-            className="w-full rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90 disabled:opacity-60"
+            className="w-full rounded-lg bg-altar-gold text-altar-bg py-2 font-semibold hover:opacity-90 disabled:opacity-60"
           >
             {entrando ? 'Entrando…' : 'Entrar'}
           </button>
@@ -147,22 +147,22 @@ export function Admin() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-[#5c1220]">Admin da Biblioteca</h1>
-        <button onClick={sair} className="text-sm text-gray-500 hover:underline">
+        <h1 className="text-2xl font-bold text-altar-gold-light">Admin da Biblioteca</h1>
+        <button onClick={sair} className="text-sm text-altar-muted hover:underline">
           Sair
         </button>
       </div>
 
-      <div className="mb-6 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900">
+      <div className="mb-6 rounded-lg border border-altar-gold bg-altar-surface p-4 text-sm text-altar-gold-light">
         Publicação ao vivo: o que você salvar aqui já aparece no site na hora, sem precisar
         exportar código nem publicar nada.
       </div>
 
       <div className="flex justify-between items-center mb-3">
-        <h2 className="font-semibold text-[#5c1220]">Livros ({livros.length})</h2>
+        <h2 className="font-semibold text-altar-gold-light">Livros ({livros.length})</h2>
         <button
           onClick={() => setEditando({ ...LIVRO_VAZIO })}
-          className="text-sm rounded-lg bg-[#5c1220] text-white px-3 py-1.5 font-semibold hover:opacity-90"
+          className="text-sm rounded-lg bg-altar-gold text-altar-bg px-3 py-1.5 font-semibold hover:opacity-90"
         >
           + Novo livro
         </button>
@@ -172,7 +172,7 @@ export function Admin() {
         {livros.map((livro, index) => (
           <div
             key={livro.slug}
-            className="flex items-center gap-3 rounded-xl border border-[#e6d9c3] bg-white p-3"
+            className="flex items-center gap-3 rounded-xl border border-altar-border bg-altar-surface p-3"
           >
             {livro.capaUrl ? (
               <img
@@ -184,8 +184,8 @@ export function Admin() {
               <span className="text-2xl shrink-0">{livro.icone}</span>
             )}
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-[#5c1220] truncate">{livro.titulo}</p>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="font-semibold text-altar-gold-light truncate">{livro.titulo}</p>
+              <p className="text-xs text-altar-muted truncate">
                 {livro.categoria} · {livro.slug}
                 {!livro.disponivel && ' · oculto (Em breve)'}
               </p>
@@ -193,7 +193,7 @@ export function Admin() {
             <button
               onClick={() => moverOrdem(index, -1)}
               disabled={index === 0}
-              className="text-gray-400 hover:text-[#5c1220] disabled:opacity-30"
+              className="text-altar-muted hover:text-altar-gold-light disabled:opacity-30"
               title="Mover para cima"
             >
               ↑
@@ -201,14 +201,14 @@ export function Admin() {
             <button
               onClick={() => moverOrdem(index, 1)}
               disabled={index === livros.length - 1}
-              className="text-gray-400 hover:text-[#5c1220] disabled:opacity-30"
+              className="text-altar-muted hover:text-altar-gold-light disabled:opacity-30"
               title="Mover para baixo"
             >
               ↓
             </button>
             <button
               onClick={() => setEditando(livro)}
-              className="text-sm font-semibold text-[#5c1220] hover:underline"
+              className="text-sm font-semibold text-altar-gold-light hover:underline"
             >
               Editar
             </button>
@@ -331,9 +331,9 @@ function FormularioLivro({
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <form
         onSubmit={submeter}
-        className="bg-white rounded-xl p-6 w-full max-w-lg space-y-3 max-h-[90vh] overflow-y-auto"
+        className="bg-altar-surface rounded-xl p-6 w-full max-w-lg space-y-3 max-h-[90vh] overflow-y-auto"
       >
-        <h2 className="text-lg font-bold text-[#5c1220]">
+        <h2 className="text-lg font-bold text-altar-gold-light">
           {livro.slug ? 'Editar livro' : 'Novo livro'}
         </h2>
 
@@ -343,7 +343,7 @@ function FormularioLivro({
             required
             value={form.titulo}
             onChange={(e) => atualizar('titulo', e.target.value)}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
           />
         </label>
 
@@ -352,7 +352,7 @@ function FormularioLivro({
           <input
             value={form.subtitulo}
             onChange={(e) => atualizar('subtitulo', e.target.value)}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
           />
         </label>
 
@@ -361,7 +361,7 @@ function FormularioLivro({
           <input
             value={form.categoria}
             onChange={(e) => atualizar('categoria', e.target.value)}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
           />
         </label>
 
@@ -370,7 +370,7 @@ function FormularioLivro({
           <textarea
             value={form.descricaoCurta}
             onChange={(e) => atualizar('descricaoCurta', e.target.value)}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
             rows={3}
           />
         </label>
@@ -381,7 +381,7 @@ function FormularioLivro({
             <input
               value={form.icone}
               onChange={(e) => atualizar('icone', e.target.value)}
-              className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+              className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
             />
           </label>
           <label className="block text-sm flex-1">
@@ -390,7 +390,7 @@ function FormularioLivro({
               value={form.slug}
               onChange={(e) => atualizar('slug', e.target.value)}
               placeholder="gerado do título"
-              className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+              className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
             />
           </label>
         </div>
@@ -401,7 +401,7 @@ function FormularioLivro({
             type="file"
             accept="image/*"
             onChange={selecionarCapa}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#5c1220] file:text-white file:px-3 file:py-1.5 file:text-sm"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-altar-gold file:text-altar-bg file:px-3 file:py-1.5 file:text-sm"
           />
         </label>
 
@@ -414,13 +414,13 @@ function FormularioLivro({
           Usar a 1ª página do PDF como capa (ao enviar o PDF abaixo)
         </label>
 
-        {enviandoCapa && <p className="text-xs text-amber-700">Gerando/enviando capa…</p>}
+        {enviandoCapa && <p className="text-xs text-altar-gold-light">Gerando/enviando capa…</p>}
         {erroCapa && <p className="text-xs text-red-600">{erroCapa}</p>}
         {form.capaUrl && (
           <img
             src={form.capaUrl}
             alt="Pré-visualização da capa"
-            className="w-24 h-32 object-cover rounded-lg border border-[#e6d9c3]"
+            className="w-24 h-32 object-cover rounded-lg border border-altar-border"
           />
         )}
 
@@ -430,14 +430,14 @@ function FormularioLivro({
             type="file"
             accept="application/pdf"
             onChange={selecionarArquivo}
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#5c1220] file:text-white file:px-3 file:py-1.5 file:text-sm"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-altar-gold file:text-altar-bg file:px-3 file:py-1.5 file:text-sm"
           />
         </label>
 
-        {enviando && <p className="text-xs text-amber-700">Enviando {arquivoNome}…</p>}
+        {enviando && <p className="text-xs text-altar-gold-light">Enviando {arquivoNome}…</p>}
         {erroUpload && <p className="text-xs text-red-600">{erroUpload}</p>}
         {!enviando && form.externalUrl && (
-          <p className="text-xs text-green-700 break-all">
+          <p className="text-xs text-altar-gold-light break-all">
             Arquivo publicado: <a href={form.externalUrl} target="_blank" rel="noopener noreferrer" className="underline">{form.externalUrl}</a>
           </p>
         )}
@@ -448,7 +448,7 @@ function FormularioLivro({
             value={form.externalUrl ?? ''}
             onChange={(e) => atualizar('externalUrl', e.target.value)}
             placeholder="https://..."
-            className="w-full rounded-lg border border-[#e6d9c3] px-3 py-2 mt-1"
+            className="w-full rounded-lg border border-altar-border bg-altar-bg-soft px-3 py-2 mt-1"
           />
         </label>
 
@@ -465,14 +465,14 @@ function FormularioLivro({
           <button
             type="submit"
             disabled={salvando || enviando}
-            className="flex-1 rounded-lg bg-[#5c1220] text-white py-2 font-semibold hover:opacity-90 disabled:opacity-60"
+            className="flex-1 rounded-lg bg-altar-gold text-altar-bg py-2 font-semibold hover:opacity-90 disabled:opacity-60"
           >
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
           <button
             type="button"
             onClick={onCancelar}
-            className="flex-1 rounded-lg border border-[#e6d9c3] py-2 font-semibold hover:bg-gray-50"
+            className="flex-1 rounded-lg border border-altar-border py-2 font-semibold hover:bg-altar-bg-soft"
           >
             Cancelar
           </button>

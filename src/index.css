@@ -1,7 +1,49 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
-body {
+@theme {
+  --color-altar-bg: #0a0a0a;
+  --color-altar-bg-soft: #121212;
+  --color-altar-surface: #1c1c1c;
+  --color-altar-border: #2a2a2a;
+  --color-altar-gold: #1ed760;
+  --color-altar-gold-light: #3ef285;
+  --color-altar-wine: #e0245e;
+  --color-altar-text: #ffffff;
+  --color-altar-muted: #b3b3b3;
+}
+
+html,
+body,
+#root {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  background: #f8f6f2;
+  min-height: 100vh;
+  background: var(--color-altar-bg);
+  color: var(--color-altar-text);
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-altar-border);
+  border-radius: 8px;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

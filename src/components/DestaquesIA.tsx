@@ -11,12 +11,12 @@ export function DestaquesIA() {
   return (
     <div className="mb-10">
       <div className="flex items-baseline justify-between mb-1">
-        <h2 className="text-lg font-bold text-[#0f4c81]">
+        <h2 className="text-lg font-bold text-altar-gold-light">
           🤖 Selecionado pela IA para os Servidores do Altar
         </h2>
       </div>
       {geradoEm && (
-        <p className="text-xs text-gray-400 mb-3">
+        <p className="text-xs text-altar-muted mb-3">
           Atualizado em {new Date(geradoEm).toLocaleDateString('pt-BR')}
         </p>
       )}
@@ -27,13 +27,13 @@ export function DestaquesIA() {
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block rounded-xl border border-[#0f4c81]/20 bg-[#f3e9db]/40 p-4 hover:shadow-md transition-shadow"
+              className="group block rounded-xl border border-altar-border bg-altar-surface p-4 hover:bg-altar-bg-soft transition-colors"
             >
-              <h3 className="text-sm font-semibold text-gray-800 group-hover:text-[#0f4c81] leading-snug">
+              <h3 className="text-sm font-semibold text-altar-text group-hover:text-altar-gold-light leading-snug">
                 {item.titulo}
               </h3>
-              <p className="text-xs text-[#0f4c81] mt-1 italic">{item.motivo}</p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-altar-gold-light mt-1 italic">{item.motivo}</p>
+              <p className="text-xs text-altar-muted mt-1">
                 {item.fonte} · {new Date(item.data).toLocaleDateString('pt-BR')}
               </p>
             </a>

@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
 import type { Livro } from '../data/livros'
+import { getGradientForSeed } from '../lib/gradients'
 
 export function LivroCard({ livro }: { livro: Livro }) {
   const content = (
-    <div className="group h-full rounded-2xl border border-[#e6d9c3] bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-      <div className="relative aspect-video w-full bg-[#f3e9db] shrink-0">
+    <div className="group rounded-xl bg-altar-surface p-3 shadow-md transition-all duration-200 hover:-translate-y-1 hover:bg-altar-border hover:shadow-xl">
+      <div
+        className="relative mb-3 aspect-square overflow-hidden rounded-lg"
+        style={{ background: getGradientForSeed(livro.slug) }}
+      >
         {livro.capaUrl ? (
           <img
             src={livro.capaUrl}
             alt={`Capa de ${livro.titulo}`}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="h-full w-full object-cover"
             loading="lazy"
           />
         ) : (
@@ -18,27 +22,18 @@ export function LivroCard({ livro }: { livro: Livro }) {
           </span>
         )}
         {!livro.disponivel && (
-          <span className="absolute top-2 right-2 text-xs font-medium bg-[#f3e9db] text-[#5c1220] px-2 py-1 rounded-full shadow">
+          <span className="absolute top-2 right-2 text-[10px] font-medium bg-altar-bg/80 text-altar-text px-2 py-1 rounded-full">
             Em breve
           </span>
         )}
       </div>
-      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#b8860b] mb-1">
-            {livro.categoria}
-          </p>
-          <h3 className="text-sm sm:text-base font-bold text-[#5c1220] mb-1 leading-snug">
-            {livro.titulo}
-          </h3>
-          <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2">
-            {livro.descricaoCurta}
-          </p>
-        </div>
-        <span className="text-sm font-semibold text-[#5c1220] group-hover:underline">
-          {livro.disponivel ? 'Ler →' : 'Em preparação'}
-        </span>
-      </div>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-altar-gold-light mb-0.5 truncate">
+        {livro.categoria}
+      </p>
+      <p className="truncate text-sm font-semibold text-altar-text">{livro.titulo}</p>
+      <p className="text-xs text-altar-muted mt-0.5 group-hover:text-altar-gold-light">
+        {livro.disponivel ? 'Ler →' : 'Em preparação'}
+      </p>
     </div>
   )
 
