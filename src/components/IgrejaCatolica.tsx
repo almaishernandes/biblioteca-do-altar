@@ -10,11 +10,6 @@ import { diocesesProximas } from '../data/diocesesProximas'
 export function IgrejaCatolica() {
   return (
     <section className="px-4 sm:px-6 py-8">
-      <h2 className="text-xl font-bold text-altar-text mb-1">A Igreja Católica</h2>
-      <p className="text-sm text-altar-muted mb-6">
-        Liturgia diária, notícias do Vaticano e da Igreja no Brasil, rádios, TVs e formação.
-      </p>
-
       <LeituraDoDia />
 
       <DestaquesIA />
