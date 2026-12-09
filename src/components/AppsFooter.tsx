@@ -18,21 +18,19 @@ const apps = [
 
 export function AppsFooter() {
   return (
-    <footer className="px-4 sm:px-6 pb-8 pt-4 border-t border-altar-border">
-      <div className="grid grid-cols-3 gap-3">
-        {apps.map((app) => (
-          <a
-            key={app.nome}
-            href={app.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center text-center rounded-xl p-3 hover:opacity-90 transition-opacity"
-            style={{ background: app.gradiente }}
-          >
-            <p className="text-sm font-bold text-white">{app.nome}</p>
-          </a>
-        ))}
-      </div>
-    </footer>
+    <div className="mb-6 grid grid-cols-3 gap-3">
+      {apps.map((app) => (
+        <a
+          key={app.nome}
+          href={app.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center text-center rounded-xl p-3 hover:opacity-90 transition-opacity"
+          style={{ background: app.gradiente }}
+        >
+          <p className="text-sm font-bold text-white">{app.nome}</p>
+        </a>
+      ))}
+    </div>
   )
 }

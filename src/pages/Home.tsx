@@ -15,18 +15,17 @@ export function Home() {
   return (
     <div>
       <section className="px-4 sm:px-6 pt-6">
+        <AppsFooter />
         <LeituraDoDia />
       </section>
 
-      <section className="px-4 sm:px-6 pb-2">
+      <section className="px-4 sm:px-6 pb-8">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {livros.map((livro) => (
             <LivroCard key={livro.slug} livro={livro} />
           ))}
         </div>
       </section>
-
-      <AppsFooter />
     </div>
   )
 }
