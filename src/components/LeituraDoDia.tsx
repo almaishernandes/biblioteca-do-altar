@@ -22,6 +22,12 @@ interface LiturgiaDiaria {
 
 type AbaId = 'primeira' | 'salmo' | 'evangelho'
 
+const gradientes = [
+  'linear-gradient(135deg, #7c2d12 0%, #d97706 100%)',
+  'linear-gradient(135deg, #3b0764 0%, #7c3aed 100%)',
+  'linear-gradient(135deg, #7f1d1d 0%, #be123c 100%)',
+]
+
 export function LeituraDoDia() {
   const [dados, setDados] = useState<LiturgiaDiaria | null>(null)
   const [erro, setErro] = useState(false)
@@ -96,11 +102,12 @@ export function LeituraDoDia() {
       </div>
 
       <div className="flex gap-2">
-        {abas.map((aba) => (
+        {abas.map((aba, i) => (
           <button
             key={aba.id}
             onClick={() => setAberto(aba.id)}
-            className="flex-1 rounded-full px-3 py-2 text-xs font-medium bg-altar-bg-soft text-altar-muted hover:bg-altar-border hover:text-altar-gold-light transition-colors"
+            style={{ background: gradientes[i] }}
+            className="flex-1 rounded-full px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity"
           >
             {aba.label}
           </button>
@@ -129,15 +136,12 @@ export function LeituraDoDia() {
             </div>
 
             <div className="flex gap-2 px-4 py-3 shrink-0">
-              {abas.map((aba) => (
+              {abas.map((aba, i) => (
                 <button
                   key={aba.id}
                   onClick={() => setAberto(aba.id)}
-                  className={`flex-1 rounded-full px-3 py-2 text-xs font-medium transition-colors ${
-                    aberto === aba.id
-                      ? 'bg-altar-gold text-altar-bg'
-                      : 'bg-altar-bg-soft text-altar-muted hover:bg-altar-border'
-                  }`}
+                  style={{ background: gradientes[i], opacity: aberto === aba.id ? 1 : 0.55 }}
+                  className="flex-1 rounded-full px-3 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
                 >
                   {aba.label}
                 </button>
