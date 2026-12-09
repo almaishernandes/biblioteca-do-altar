@@ -1,4 +1,4 @@
-import { Church, Home, Newspaper, Radio } from 'lucide-react'
+import { Church, Home, Landmark, Newspaper } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const navItems = [
@@ -29,13 +29,13 @@ export function MobileNav() {
         </NavLink>
       ))}
       <a
-        href="https://altares.servidoresnoaltar.com.br/radio"
+        href="https://diocesedemarilia.com.br/paroquias/regiao-ii/paroquia-sao-jose-osvaldo-cruz/"
         target="_blank"
         rel="noopener noreferrer"
         className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] text-altar-muted hover:text-altar-gold-light transition-colors"
       >
-        <Radio className="h-5 w-5" strokeWidth={1.5} />
-        Rádio e TV
+        <Landmark className="h-5 w-5" strokeWidth={1.5} />
+        Santuário São José
       </a>
     </nav>
   )
