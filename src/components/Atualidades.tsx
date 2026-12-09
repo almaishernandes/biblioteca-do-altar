@@ -1,13 +1,12 @@
 import { NewsSection } from './NewsSection'
 import { LinkListSection } from './LinkListSection'
 import { DestaquesIA } from './DestaquesIA'
-import { radiosTv } from '../data/radiosTv'
 import { cursosFormacao } from '../data/cursosFormacao'
 import { diocesesProximas } from '../data/diocesesProximas'
 
 export function Atualidades() {
   return (
-    <section className="px-4 sm:px-6 py-8">
+    <section id="atualidades" className="px-4 sm:px-6 py-8 scroll-mt-16">
       <h2 className="text-xl font-bold text-altar-text mb-6">Atualidades</h2>
 
       <DestaquesIA />
@@ -41,8 +40,6 @@ export function Atualidades() {
         fonte="Aleteia"
         rssUrl="https://pt.aleteia.org/feed/"
       />
-
-      <LinkListSection titulo="Rádios e TVs católicas" links={radiosTv} />
 
       <LinkListSection titulo="Cursos e formação de leigos" links={cursosFormacao} />
 

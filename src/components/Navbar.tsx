@@ -8,7 +8,7 @@ export function Navbar() {
     >
       <Link to="/" className="flex items-center gap-2 font-semibold text-sm sm:text-lg min-w-0 text-altar-text">
         <span className="text-xl sm:text-2xl shrink-0">📚</span>
-        <span className="truncate">Biblioteca — Servidores do Altar</span>
+        <span className="truncate">Biblioteca do Altar</span>
       </Link>
       <a
         href="https://servidoresnoaltar.com.br"
