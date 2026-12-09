@@ -6,7 +6,7 @@ import { diocesesProximas } from '../data/diocesesProximas'
 
 export function Atualidades() {
   return (
-    <section id="atualidades" className="px-4 sm:px-6 py-8 scroll-mt-16">
+    <section className="px-4 sm:px-6 py-8">
       <h2 className="text-xl font-bold text-altar-text mb-6">Atualidades</h2>
 
       <DestaquesIA />

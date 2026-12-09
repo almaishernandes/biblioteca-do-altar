@@ -4,7 +4,6 @@ import { getLivros } from '../lib/livrosStore'
 import { LivroCard } from '../components/LivroCard'
 import { LeituraDoDia } from '../components/LeituraDoDia'
 import { AppsFooter } from '../components/AppsFooter'
-import { Atualidades } from '../components/Atualidades'
 
 export function Home() {
   const [livros, setLivros] = useState<Livro[]>([])
@@ -15,7 +14,11 @@ export function Home() {
 
   return (
     <div>
-      <section id="inicio" className="px-4 sm:px-6 pt-6 pb-2 scroll-mt-16">
+      <section className="px-4 sm:px-6 pt-6">
+        <LeituraDoDia />
+      </section>
+
+      <section className="px-4 sm:px-6 pb-2">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {livros.map((livro) => (
             <LivroCard key={livro.slug} livro={livro} />
@@ -23,13 +26,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="px-4 sm:px-6 py-6">
-        <LeituraDoDia />
-      </section>
-
       <AppsFooter />
-
-      <Atualidades />
     </div>
   )
 }

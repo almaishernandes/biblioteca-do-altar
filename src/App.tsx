@@ -3,13 +3,14 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { MobileNav } from './components/MobileNav'
 import { Home } from './pages/Home'
+import { AtualidadesPage } from './pages/AtualidadesPage'
 import { GuiaZelusDomus } from './pages/GuiaZelusDomus'
 
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 
 function AppShell() {
   const location = useLocation()
-  const mostrarMobileNav = location.pathname === '/'
+  const mostrarMobileNav = location.pathname === '/' || location.pathname === '/atualidades'
 
   return (
     <div className="flex h-dvh w-screen justify-center bg-black">
@@ -18,6 +19,7 @@ function AppShell() {
         <main className="flex-1 overflow-y-auto scroll-smooth">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/atualidades" element={<AtualidadesPage />} />
             <Route path="/livros/guia-zelusdomus" element={<GuiaZelusDomus />} />
             <Route
               path="/admin"
