@@ -19,9 +19,6 @@ const apps = [
 export function AppsFooter() {
   return (
     <footer className="px-4 sm:px-6 pb-8 pt-4 border-t border-altar-border">
-      <p className="text-xs font-semibold uppercase tracking-wide text-altar-muted mb-3">
-        Outros apps dos Servidores do Altar
-      </p>
       <div className="grid grid-cols-3 gap-3">
         {apps.map((app) => (
           <a
