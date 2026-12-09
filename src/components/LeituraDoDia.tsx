@@ -83,11 +83,11 @@ export function LeituraDoDia() {
   const trechoAtivo = abas.find((a) => a.id === aberto)?.trecho
 
   return (
-    <div className="mb-6 rounded-xl border border-altar-border bg-altar-surface p-4 sm:p-5">
+    <div className="mb-6 rounded-xl border border-altar-border bg-gray-200 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
         <div>
-          <h2 className="text-sm font-bold text-altar-gold-light">Leituras do dia</h2>
-          <p className="text-xs text-altar-muted">
+          <h2 className="text-sm font-bold text-altar-bg">Leituras do dia</h2>
+          <p className="text-xs text-gray-600">
             {dados.data} · {dados.liturgia}
           </p>
         </div>
@@ -95,9 +95,9 @@ export function LeituraDoDia() {
           href="https://www.cnbb.org.br/liturgia-diaria/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs font-semibold text-altar-text underline hover:text-altar-gold-light"
+          className="text-xs font-semibold text-altar-bg underline hover:text-altar-gold"
         >
-          Ver completo na CNBB →
+          Calendário Completo da CNBB →
         </a>
       </div>
 
