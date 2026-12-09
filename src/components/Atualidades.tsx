@@ -2,7 +2,6 @@ import { NewsSection } from './NewsSection'
 import { LinkListSection } from './LinkListSection'
 import { DestaquesIA } from './DestaquesIA'
 import { cursosFormacao } from '../data/cursosFormacao'
-import { diocesesProximas } from '../data/diocesesProximas'
 
 export function Atualidades() {
   return (
@@ -42,8 +41,6 @@ export function Atualidades() {
       />
 
       <LinkListSection titulo="Cursos e formação de leigos" links={cursosFormacao} />
-
-      <LinkListSection titulo="Diocese de Marília e dioceses próximas" links={diocesesProximas} />
     </section>
   )
 }

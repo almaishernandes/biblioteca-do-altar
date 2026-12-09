@@ -1,9 +1,10 @@
-import { Home, Newspaper, Radio } from 'lucide-react'
+import { Church, Home, Newspaper, Radio } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const navItems = [
   { to: '/', label: 'Início', icon: Home },
   { to: '/atualidades', label: 'Atualidades', icon: Newspaper },
+  { to: '/sites-catolicos', label: 'Sites Católicos', icon: Church },
 ]
 
 export function MobileNav() {

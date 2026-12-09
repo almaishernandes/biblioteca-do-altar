@@ -4,13 +4,17 @@ import { Navbar } from './components/Navbar'
 import { MobileNav } from './components/MobileNav'
 import { Home } from './pages/Home'
 import { AtualidadesPage } from './pages/AtualidadesPage'
+import { SitesCatolicosPage } from './pages/SitesCatolicosPage'
 import { GuiaZelusDomus } from './pages/GuiaZelusDomus'
 
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 
 function AppShell() {
   const location = useLocation()
-  const mostrarMobileNav = location.pathname === '/' || location.pathname === '/atualidades'
+  const mostrarMobileNav =
+    location.pathname === '/' ||
+    location.pathname === '/atualidades' ||
+    location.pathname === '/sites-catolicos'
 
   return (
     <div className="flex h-dvh w-screen justify-center bg-black">
@@ -20,6 +24,7 @@ function AppShell() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/atualidades" element={<AtualidadesPage />} />
+            <Route path="/sites-catolicos" element={<SitesCatolicosPage />} />
             <Route path="/livros/guia-zelusdomus" element={<GuiaZelusDomus />} />
             <Route
               path="/admin"
