@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Share2, Copy } from 'lucide-react'
+import { Download, Share2, Copy, BellRing } from 'lucide-react'
 import mensagemSalva from '../data/mensagemEvangelho.json'
 
 interface Mensagem {
@@ -182,6 +182,64 @@ function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
   ctx.fillText(`${m.liturgia} · Biblioteca do Altar`, cx, 1268)
 }
 
+function textoDaMensagem(m: Mensagem) {
+  return `${m.data} – ${diaDaSemana(m.data)}\n\n“${m.versiculo}” (${m.referencia})\n\n${m.mensagem}\n\nBOM DIA!! 🙏`
+}
+
+const TITULO_LEMBRETE = 'Enviar o Bom dia com o Evangelho'
+
+function proximaData(hora = '070000') {
+  const amanha = new Date(Date.now() + 24 * 60 * 60 * 1000)
+  const d = amanha.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).replaceAll('-', '')
+  return { inicio: `${d}T${hora}`, fim: `${d}T071000` }
+}
+
+// Link do Google Agenda com evento diário às 7h (horário de Brasília)
+function linkGoogleAgenda(url: string) {
+  const { inicio, fim } = proximaData()
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: TITULO_LEMBRETE,
+    dates: `${inicio}/${fim}`,
+    ctz: 'America/Sao_Paulo',
+    recur: 'RRULE:FREQ=DAILY',
+    details: `Abra o card de hoje e toque em "Compartilhar no WhatsApp" → sua Lista de transmissão:\n${url}`,
+  })
+  return `https://calendar.google.com/calendar/render?${params}`
+}
+
+// Arquivo .ics para iPhone / outras agendas
+function baixarIcs(url: string) {
+  const { inicio, fim } = proximaData()
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Biblioteca do Altar//Bom dia//PT',
+    'BEGIN:VEVENT',
+    `UID:bom-dia-evangelho-${inicio}@biblioteca-do-altar`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+    `DTSTART;TZID=America/Sao_Paulo:${inicio}`,
+    `DTEND;TZID=America/Sao_Paulo:${fim}`,
+    'RRULE:FREQ=DAILY',
+    `SUMMARY:${TITULO_LEMBRETE}`,
+    `URL:${url}`,
+    `DESCRIPTION:Abra o card de hoje e compartilhe na sua Lista de transmissão: ${url}`,
+    'BEGIN:VALARM',
+    'TRIGGER:PT0M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${TITULO_LEMBRETE}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  const blob = new Blob([ics], { type: 'text/calendar' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'lembrete-bom-dia.ics'
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
 export function MensagemDoDiaPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [msg, setMsg] = useState<Mensagem | null>(null)
@@ -226,7 +284,7 @@ export function MensagemDoDiaPage() {
     const arquivo = await gerarArquivo()
     if (navigator.canShare?.({ files: [arquivo] })) {
       try {
-        await navigator.share({ files: [arquivo] })
+        await navigator.share({ files: [arquivo], text: textoDaMensagem(msg!) })
       } catch {
         /* usuário cancelou */
       }
@@ -238,8 +296,7 @@ export function MensagemDoDiaPage() {
 
   async function copiarTexto() {
     if (!msg) return
-    const texto = `${msg.data} – ${diaDaSemana(msg.data)}\n\n“${msg.versiculo}” (${msg.referencia})\n\n${msg.mensagem}\n\nBOM DIA!! 🙏`
-    await navigator.clipboard.writeText(texto)
+    await navigator.clipboard.writeText(textoDaMensagem(msg))
     setAviso('Texto copiado!')
   }
 
@@ -285,6 +342,39 @@ export function MensagemDoDiaPage() {
         </div>
       )}
       {aviso && <p className="mt-3 text-xs text-altar-gold-light">{aviso}</p>}
+
+      <div className="mt-6 rounded-xl border border-altar-border bg-altar-surface p-4">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-altar-text">
+          <BellRing className="h-4 w-4 text-altar-gold" /> Enviar todo dia para seus contatos
+        </h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-altar-muted">
+          <li>
+            No WhatsApp do celular: <b>⋮ → Nova transmissão</b> (ou <b>Listas → Nova lista</b>) e
+            escolha os contatos. Só recebe quem tem o seu número salvo.
+          </li>
+          <li>Ative abaixo o lembrete diário das 7h na sua agenda.</li>
+          <li>
+            Quando o lembrete tocar, abra o link, toque em <b>Compartilhar no WhatsApp</b> e escolha
+            a sua lista.
+          </li>
+        </ol>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <a
+            href={linkGoogleAgenda(`${window.location.origin}/mensagem-do-dia`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center rounded-lg bg-white px-3 py-2 text-xs font-bold text-altar-bg hover:bg-gray-100"
+          >
+            Google Agenda
+          </a>
+          <button
+            onClick={() => baixarIcs(`${window.location.origin}/mensagem-do-dia`)}
+            className="flex items-center justify-center rounded-lg bg-white px-3 py-2 text-xs font-bold text-altar-bg hover:bg-gray-100"
+          >
+            iPhone / outra agenda
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
