@@ -24,11 +24,18 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/gerar-noticias.mjs
+        continue-on-error: true
+
+      - name: Gerar mensagem do Evangelho do dia com IA
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/gerar-mensagem-evangelho.mjs
+        continue-on-error: true
 
       - name: Commitar e enviar mudanças
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/data/noticiasDestaque.json
-          git diff --staged --quiet || git commit -m "Atualiza destaques do dia (IA)"
+          git add src/data/noticiasDestaque.json src/data/mensagemEvangelho.json
+          git diff --staged --quiet || git commit -m "Atualiza destaques e mensagem do dia (IA)"
           git push

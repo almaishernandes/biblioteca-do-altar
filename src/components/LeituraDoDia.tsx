@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { Sun, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 interface Trecho {
   referencia: string
@@ -113,6 +114,13 @@ export function LeituraDoDia() {
           </button>
         ))}
       </div>
+
+      <Link
+        to="/mensagem-do-dia"
+        className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-altar-bg hover:bg-gray-100"
+      >
+        <Sun className="h-4 w-4 text-amber-500" /> Bom dia com o Evangelho — card para WhatsApp
+      </Link>
 
       {aberto && trechoAtivo && (
         <div className="fixed inset-0 z-50 flex justify-center bg-black">
