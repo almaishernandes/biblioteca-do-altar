@@ -29,7 +29,7 @@ interface SorteioRow {
 export const sorteioPadrao: Sorteio = {
   titulo: 'Sorteio da imagem de São Carlo Acutis',
   descricao:
-    'Sorteio feito na urna com os números da rifa impressa, transmitido ao vivo. A gravação fica nesta página para quem quiser assistir depois.',
+    'Sorteio feito na urna com os números impressos, transmitido ao vivo. A gravação fica nesta página para quem quiser assistir depois.',
   dataHora: '',
   local: '',
   fotoUrl: '',

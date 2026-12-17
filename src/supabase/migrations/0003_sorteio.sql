@@ -1,4 +1,4 @@
--- Biblioteca do Altar: sorteio (rifa) com transmissão ao vivo pelo YouTube
+-- Biblioteca do Altar: sorteio com transmissão ao vivo pelo YouTube
 -- Uma linha só (id = 'atual'), editada pela área /admin.
 
 create table if not exists public.biblioteca_sorteio (
@@ -32,7 +32,7 @@ create policy "Only admin can update sorteio"
 insert into public.biblioteca_sorteio (id, descricao)
 values (
   'atual',
-  'Sorteio feito na urna com os números da rifa impressa, transmitido ao vivo. A gravação fica nesta página para quem quiser assistir depois.'
+  'Sorteio feito na urna com os números impressos, transmitido ao vivo. A gravação fica nesta página para quem quiser assistir depois.'
 )
 on conflict (id) do nothing;
 

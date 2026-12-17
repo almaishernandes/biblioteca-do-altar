@@ -76,7 +76,7 @@ export function SorteioAdmin() {
   return (
     <form onSubmit={salvar} className="mb-10 rounded-xl border border-altar-border bg-altar-surface p-4 space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold text-altar-gold-light">Sorteio (rifa)</h2>
+        <h2 className="font-semibold text-altar-gold-light">Sorteio</h2>
         <a href="/sorteio" target="_blank" rel="noopener noreferrer" className="text-sm text-altar-muted underline">
           Ver página
         </a>

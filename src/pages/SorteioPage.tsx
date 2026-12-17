@@ -81,7 +81,7 @@ export function SorteioPage() {
       <section className="px-4 sm:px-6 pt-3">
         <div className="rounded-2xl p-5 text-white" style={{ background: GRADIENTE }}>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide opacity-90">
-            <Ticket className="h-4 w-4" /> Rifa
+            <Ticket className="h-4 w-4" /> Sorteio
           </p>
           <h1 className="mt-1 text-2xl font-extrabold leading-tight">{s.titulo}</h1>
           {s.dataHora && (
