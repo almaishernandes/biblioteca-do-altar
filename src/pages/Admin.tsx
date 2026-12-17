@@ -10,6 +10,7 @@ import {
 } from '../lib/livrosStore'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { gerarCapaDoPdf } from '../lib/capaDoPdf'
+import { SorteioAdmin } from '../components/SorteioAdmin'
 
 const LIVRO_VAZIO: Livro = {
   slug: '',
@@ -157,6 +158,8 @@ export function Admin() {
         Publicação ao vivo: o que você salvar aqui já aparece no site na hora, sem precisar
         exportar código nem publicar nada.
       </div>
+
+      <SorteioAdmin />
 
       <div className="flex justify-between items-center mb-3">
         <h2 className="font-semibold text-altar-gold-light">Livros ({livros.length})</h2>

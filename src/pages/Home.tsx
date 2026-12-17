@@ -4,6 +4,7 @@ import { getLivros } from '../lib/livrosStore'
 import { LivroCard } from '../components/LivroCard'
 import { LeituraDoDia } from '../components/LeituraDoDia'
 import { AppsFooter } from '../components/AppsFooter'
+import { SorteioBanner } from '../components/SorteioBanner'
 
 export function Home() {
   const [livros, setLivros] = useState<Livro[]>([])
@@ -16,6 +17,7 @@ export function Home() {
     <div>
       <section className="px-4 sm:px-6 pt-6">
         <AppsFooter />
+        <SorteioBanner />
         <LeituraDoDia />
       </section>
 
