@@ -155,7 +155,7 @@ export function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
 
   // Trecho do Evangelho: a fonte diminui até caber entre o título e a cruz
   const topo0 = 430
-  const limite = 1020
+  const limite = 990
   let tam = 52
   let linhas: string[] = []
   for (; tam >= 30; tam -= 2) {
@@ -172,7 +172,7 @@ export function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
   }
 
   // Cruz
-  const cruzY = 1040
+  const cruzY = 1005
   ctx.fillStyle = destaque
   ctx.globalAlpha = 0.85
   ctx.fillRect(cx - 6, cruzY, 12, 70)
@@ -182,12 +182,15 @@ export function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
   // BOM DIA!!
   ctx.fillStyle = '#1c1917'
   ctx.font = `bold 96px ${serif}`
-  ctx.fillText('BOM DIA!!', cx, 1200)
+  ctx.fillText('BOM DIA!!', cx, 1160)
+  ctx.fillStyle = destaque
+  ctx.font = `bold 42px ${serif}`
+  ctx.fillText('com o EVANGELHO DO DIA', cx, 1222)
 
   // Rodapé
   ctx.fillStyle = destaque
   ctx.font = `26px ${serif}`
-  ctx.fillText(`${m.liturgia} · Biblioteca do Altar`, cx, 1268)
+  ctx.fillText(`${m.liturgia} · Biblioteca do Altar`, cx, 1285)
 }
 
 export function textoDaMensagem(m: Mensagem) {
@@ -212,14 +215,14 @@ export function baixarArquivo(arquivo: File) {
   URL.revokeObjectURL(url)
 }
 
-// Abre a folha de compartilhar do celular com a imagem + texto (aí é só escolher
+// Abre a folha de compartilhar do celular só com a imagem (o texto já está nela) (aí é só escolher
 // WhatsApp → a Lista de transmissão). Retorna false quando o aparelho não permite
 // compartilhar imagens (computador): nesse caso a imagem é baixada.
 export async function compartilharCard(canvas: HTMLCanvasElement, m: Mensagem): Promise<boolean> {
   const arquivo = await gerarArquivo(canvas, m)
   if (navigator.canShare?.({ files: [arquivo] })) {
     try {
-      await navigator.share({ files: [arquivo], text: textoDaMensagem(m) })
+      await navigator.share({ files: [arquivo] })
     } catch {
       /* usuário cancelou */
     }
@@ -227,9 +230,4 @@ export async function compartilharCard(canvas: HTMLCanvasElement, m: Mensagem): 
   }
   baixarArquivo(arquivo)
   return false
-}
-
-// Link do WhatsApp com o texto pronto (o usuário escolhe a lista de transmissão)
-export function linkWhatsAppTexto(m: Mensagem) {
-  return `https://wa.me/?text=${encodeURIComponent(textoDaMensagem(m))}`
 }

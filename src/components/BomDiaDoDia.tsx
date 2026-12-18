@@ -7,7 +7,6 @@ import {
   carregarMensagem,
   compartilharCard,
   desenharCard,
-  linkWhatsAppTexto,
   type Mensagem,
 } from '../lib/bomDia'
 
@@ -31,8 +30,8 @@ export function BomDiaDoDia() {
   async function enviar() {
     const compartilhou = await compartilharCard(canvasRef.current!, msg!)
     if (!compartilhou) {
-      // Computador: a imagem foi baixada; abre o WhatsApp com o texto pronto.
-      window.open(linkWhatsAppTexto(msg!), '_blank', 'noopener')
+      // Computador: a imagem foi baixada; abre o WhatsApp Web para anexá-la.
+      window.open('https://web.whatsapp.com/', '_blank', 'noopener')
       setAviso('Imagem baixada: no WhatsApp, escolha a lista e anexe-a pelo clipe 📎.')
     }
   }
