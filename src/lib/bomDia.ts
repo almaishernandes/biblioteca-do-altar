@@ -1,12 +1,9 @@
-import mensagemSalva from '../data/mensagemEvangelho.json'
-
 export interface Mensagem {
   data: string
   liturgia: string
   cor: string
   referencia: string
-  mensagem: string
-  versiculo: string
+  trecho: string
 }
 
 export const LARGURA = 1080
@@ -37,33 +34,49 @@ export function diaDaSemana(data: string) {
   return DIAS[new Date(a, m - 1, d).getDay()]
 }
 
-export function hojeBR() {
-  return new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+
+const contarPalavras = (t: string) => t.split(/\s+/).filter(Boolean).length
+const MAX_PALAVRAS = 70
+
+// Corta um texto em frases inteiras, sem passar de MAX_PALAVRAS.
+function limitarFrases(texto: string) {
+  const frases = texto.split(/(?<=[.!?;:])\s+/)
+  let saida = ''
+  for (const f of frases) {
+    const teste = saida ? `${saida} ${f}` : f
+    if (saida && contarPalavras(teste) > MAX_PALAVRAS) break
+    saida = teste
+  }
+  return /[.!?]$/.test(saida) ? saida : `${saida}.`
 }
 
-// Quando a mensagem gerada pela IA ainda não é de hoje, monta uma a partir do
-// próprio texto do Evangelho: a primeira fala marcante entre aspas.
-export async function mensagemDireto(): Promise<Mensagem> {
+// Escolhe o trecho do Evangelho do dia que vai no card: a fala mais longa entre
+// aspas (normalmente a de Jesus ou do anjo); se não houver fala com tamanho bom,
+// usa o começo da narrativa.
+export function extrairTrecho(textoBruto: string) {
+  const texto = textoBruto
+    .replace(/(^|[\s(])\d{1,3}(?=[“"″‘'A-Za-zÀ-ÿ])/g, '$1')
+    .replace(/[″"]/g, '“')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const falas = [...texto.matchAll(/“([^”“]+)”/g)].map((m) => m[1].trim())
+  const maior = falas.sort((x, y) => contarPalavras(y) - contarPalavras(x))[0]
+  if (maior && contarPalavras(maior) >= 15) return limitarFrases(maior)
+  return limitarFrases(texto.replace(/^Naquele tempo,\s*/i, '').replace(/[“”‘’]/g, ''))
+}
+
+// Busca o Evangelho de hoje e monta a mensagem só com um trecho dele.
+export async function carregarMensagem(): Promise<Mensagem> {
   const r = await fetch('https://liturgia.up.railway.app/v2/?format=json')
   if (!r.ok) throw new Error('falha')
   const lit = await r.json()
   const [ev] = lit.leituras.evangelho
-  const texto: string = ev.texto
-    .replace(/(^|[\s(])\d{1,3}(?=[“"‘'A-Za-zÀ-ÿ])/g, '$1')
-    .replace(/\s+/g, ' ')
-  const falas = [...texto.matchAll(/“([^”]+)”/g)]
-    .flatMap((m) => m[1].split(/(?<=[.!?])\s+/))
-    .map((f) => f.replace(/[‘’]/g, '').trim())
-    .filter((f) => f.split(' ').length >= 6 && f.split(' ').length <= 24)
-  const versiculo = falas[falas.length - 1] ?? texto.split(/(?<=[.!?])\s+/)[1] ?? ''
   return {
     data: lit.data,
     liturgia: lit.liturgia,
     cor: lit.cor,
     referencia: ev.referencia,
-    versiculo,
-    mensagem:
-      'Que a Palavra de Deus de hoje ilumine os seus passos, fortaleça a sua fé e faça do seu dia um tempo de graça e de paz.',
+    trecho: extrairTrecho(ev.texto),
   }
 }
 
@@ -140,29 +153,26 @@ export function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
   ctx.fillText(`EVANGELHO · ${m.referencia}`.toUpperCase(), cx, 360)
   ctx.fillRect(cx - 70, 382, 140, 3)
 
-  let y = 470
-
-  // Versículo
-  if (m.versiculo) {
-    ctx.font = `italic 46px ${serif}`
-    const linhas = quebrarLinhas(ctx, `“${m.versiculo}”`, 860)
-    for (const linha of linhas) {
-      ctx.fillText(linha, cx, y)
-      y += 62
-    }
-    y += 40
+  // Trecho do Evangelho: a fonte diminui até caber entre o título e a cruz
+  const topo0 = 430
+  const limite = 1020
+  let tam = 52
+  let linhas: string[] = []
+  for (; tam >= 30; tam -= 2) {
+    ctx.font = `italic ${tam}px ${serif}`
+    linhas = quebrarLinhas(ctx, `“${m.trecho}”`, 880)
+    if (linhas.length * tam * 1.4 <= limite - topo0) break
   }
-
-  // Mensagem
-  ctx.fillStyle = '#292524'
-  ctx.font = `40px ${serif}`
-  for (const linha of quebrarLinhas(ctx, m.mensagem, 840)) {
+  const alturaLinha = tam * 1.4
+  let y = topo0 + (limite - topo0 - linhas.length * alturaLinha) / 2 + tam
+  ctx.fillStyle = '#1c1917'
+  for (const linha of linhas) {
     ctx.fillText(linha, cx, y)
-    y += 56
+    y += alturaLinha
   }
 
   // Cruz
-  const cruzY = Math.max(y + 30, 1000)
+  const cruzY = 1040
   ctx.fillStyle = destaque
   ctx.globalAlpha = 0.85
   ctx.fillRect(cx - 6, cruzY, 12, 70)
@@ -181,18 +191,7 @@ export function desenharCard(canvas: HTMLCanvasElement, m: Mensagem) {
 }
 
 export function textoDaMensagem(m: Mensagem) {
-  return `${m.data} – ${diaDaSemana(m.data)}\n\n“${m.versiculo}” (${m.referencia})\n\n${m.mensagem}\n\nBOM DIA!! 🙏`
-}
-
-// Mensagem de hoje: a gerada pela IA se já for de hoje; senão, monta direto do Evangelho.
-export async function carregarMensagem(): Promise<Mensagem> {
-  if (mensagemSalva.data === hojeBR()) return mensagemSalva
-  try {
-    return await mensagemDireto()
-  } catch {
-    if (mensagemSalva.mensagem) return mensagemSalva
-    throw new Error('sem mensagem')
-  }
+  return `${m.data} – ${diaDaSemana(m.data)}\n\n“${m.trecho}”\n(${m.referencia})\n\nBOM DIA!! 🙏`
 }
 
 export function gerarArquivo(canvas: HTMLCanvasElement, m: Mensagem): Promise<File> {

@@ -99,7 +99,7 @@ export function MensagemDoDiaPage() {
     <div className="px-4 sm:px-6 py-6">
       <h1 className="text-lg font-bold text-altar-gold-light">Bom dia com o Evangelho</h1>
       <p className="text-xs text-altar-muted mb-4">
-        Uma mensagem curta, inspirada no Evangelho de hoje, pronta para enviar no WhatsApp.
+        Um trecho do Evangelho de hoje, pronto para enviar no WhatsApp.
       </p>
 
       {erro && (

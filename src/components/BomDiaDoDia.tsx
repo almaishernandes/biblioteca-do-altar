@@ -49,7 +49,7 @@ export function BomDiaDoDia() {
         <h3 className="flex items-center gap-1 text-sm font-bold text-altar-bg">
           <Sun className="h-4 w-4 text-amber-500" /> Bom dia com o Evangelho do dia
         </h3>
-        <p className="mt-1 line-clamp-3 text-xs text-gray-600">{msg.mensagem}</p>
+        <p className="mt-1 text-xs italic text-gray-600">“{msg.trecho}” <span className="not-italic font-semibold">({msg.referencia})</span></p>
         <button
           onClick={enviar}
           className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-white hover:opacity-90"

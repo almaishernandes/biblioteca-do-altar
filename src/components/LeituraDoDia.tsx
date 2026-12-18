@@ -21,6 +21,21 @@ interface LiturgiaDiaria {
   }
 }
 
+// A API cola o número do versículo na primeira palavra ("19José, seu marido…").
+// Separa o texto para que cada versículo (ou estrofe do salmo) comece um parágrafo,
+// com o número na frente.
+function separarVersiculos(texto: string) {
+  return texto
+    .split(/\n+/)
+    .flatMap((linha) => linha.split(/(?:^|\s+)(?=\d{1,3}[“"″‘'A-Za-zÀ-ÿ])/))
+    .map((parte) => parte.trim())
+    .filter(Boolean)
+    .map((parte) => {
+      const m = parte.match(/^(\d{1,3})(?=[“"″‘'A-Za-zÀ-ÿ])/)
+      return m ? { numero: m[1], texto: parte.slice(m[1].length) } : { numero: '', texto: parte }
+    })
+}
+
 type AbaId = 'primeira' | 'salmo' | 'evangelho'
 
 const gradientes = [
@@ -163,9 +178,16 @@ export function LeituraDoDia() {
                   {trechoAtivo.refrao}
                 </p>
               )}
-              <p className="text-base text-altar-text whitespace-pre-line leading-relaxed">
-                {trechoAtivo.texto}
-              </p>
+              <div className="space-y-2 text-base text-altar-text leading-relaxed">
+                {separarVersiculos(trechoAtivo.texto).map((v, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    {v.numero && (
+                      <sup className="mr-1 text-xs font-bold text-altar-gold">{v.numero}</sup>
+                    )}
+                    {v.texto}
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
         </div>
