@@ -38,16 +38,16 @@ export function BomDiaDoDia() {
   }
 
   return (
-    <div className="mt-3 flex gap-3 rounded-lg bg-white p-3">
+    <div className="mt-3 rounded-lg bg-white p-3">
       <canvas
         ref={canvasRef}
         width={LARGURA}
         height={ALTURA}
-        className="w-24 sm:w-28 shrink-0 self-start rounded-md shadow"
+        className="hidden"
       />
-      <div className="min-w-0 flex-1">
+      <div>
         <h3 className="flex items-center gap-1 text-sm font-bold text-altar-bg">
-          <Sun className="h-4 w-4 text-amber-500" /> Bom dia com o Evangelho
+          <Sun className="h-4 w-4 text-amber-500" /> Bom dia com o Evangelho do dia
         </h3>
         <p className="mt-1 line-clamp-3 text-xs text-gray-600">{msg.mensagem}</p>
         <button
